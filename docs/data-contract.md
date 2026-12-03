@@ -4,9 +4,9 @@
 |---|---|---|---|---|
 | NODES READY  | |Kubernetes API | | |
 | PODS RUNNING | |Kubernetes API | | |
-| CLUSTER CPU | |Prometheus | | |
-| CLUSTER MEMORY | |Prometheus| | |
-| Pod Restarts | |Prometheus | | |
+| CLUSTER CPU | |Prometheus |1 - avg(rate (node_cpu_seconds_total{mode="idle"}[5m])) |Yes |
+| CLUSTER MEMORY | |Prometheus|1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes) | Yes|
+| Pod Restarts | |Prometheus |sum(increase(kube_pod_container_status_restarts_total[24h])) |Yes |
 | Live Apps | |By Hand | | |
 | Cloudflare Tunnel | |Prometheus | | |
 | Updated | |The app | | |
