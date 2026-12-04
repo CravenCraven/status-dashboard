@@ -15,12 +15,12 @@
 | Security checklist | |By hand | | |
 | App pod count | |Kubernetes | | |
 | App health | |Kubernetes | | |
-| Grafana CPU chart | |Prometheus |1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) Graph, 24 |Yes | 
+| Grafana CPU chart | |Prometheus |1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) (Graph, 24hr) |Yes | 
 | Node status | |Kubernetes | | |
-| Service 7-day availability | |Prometheus | | |
+| Service 7-day availability | |Prometheus |avg_over_time((monitor_status{monitor_type="http", monitor_name!~"Authentik\|pgAdmin"} < 2)[7d:1m]) | Yes |
 | Job status | |Kubernetes | | |
 | Job last run | |Kubernetes | | |
-| Postgres clusters up | |Prometheus |sum (up{namespace=~"applications|scorecard|wallabag|brasil"})|Yes | 
+| Postgres clusters up | |Prometheus |sum (up{namespace=~"applications\|scorecard\|wallabag\|brasil"})|Yes | 
 | Brasil app health | |Kubernetes | | |
 | Brasil app pod count | |Kubernetes | | |
 
