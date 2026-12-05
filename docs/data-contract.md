@@ -8,7 +8,7 @@
 | CLUSTER MEMORY | |Prometheus|1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes) | Yes|
 | Pod Restarts | |Prometheus |sum(increase(kube_pod_container_status_restarts_total[24h])) |Yes |
 | Live Apps | |By Hand | | |
-| Cloudflare Tunnel | |Prometheus | | |
+| Cloudflare Tunnel | |Prometheus |sum(cloudflared_tunnel_ha_connections) |Yes |
 | Updated | |The app | | |
 | Inbound Ports | |By hand | | | 
 | Uptime | |Prometheus |avg(avg_over_time((monitor_status{monitor_type="http", monitor_name!~"Authentik\|pgAdmin"} < 2)[90d:1m])) |Yes |
