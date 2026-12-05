@@ -44,19 +44,23 @@ The rule: **the page only reads.** It shows totals, it can't change anything, an
 
 ## What it shows
 
-The design is Brutalist, black and magenta. Every number on it has a named source, written down in [docs/data-contract.md](docs/data-contract.md).
+The look is Sanzo Wada's color combo #255, Night and sienna. Every number on the page has a source, and they're all written down in [docs/data-contract.md](docs/data-contract.md).
 
 | Section | What it shows | Source |
 |---|---|---|
-| Headline numbers | Nodes ready, pods running, CPU %, memory %, restarts in 24 hours | Prometheus |
-| Availability | 7-day availability | To be decided in the data contract |
-| Nodes | One row per node | Kubernetes API |
-| Live applications | Each app's health: healthy, degraded, or planned | Prometheus, plus `apps.yaml` for names and descriptions |
-| Platform engineering | GitOps, zero open ports, secrets, monitoring, image updates, SSO | Written by hand |
+| Header | The quick read: are the nodes up, how many pods are running, how busy the cluster is, restarts today, the tunnel, uptime, and how many apps are live | Mostly Prometheus. Nodes and pods come from the Kubernetes API, the app count from `apps.yaml` |
+| Built on three old laptops | How a git push ends up running on the cluster, what else lives here, and my security checklist | Me, by hand |
+| Live Applications | Every app I run, whether it's healthy, and how many pods it has. Grafana's card has a 24-hour CPU chart | Kubernetes API, plus `apps.yaml` for names and blurbs. The chart is Prometheus |
+| Nodes | My three laptops and whether they're ready | Kubernetes API |
+| Services | How each app did over the last week | Uptime Kuma, pulled through Prometheus |
+| Jobs and Databases | My scheduled jobs and when they last ran, and whether my Postgres databases are up | Kubernetes API for the jobs, Prometheus for Postgres |
+| Brasil Language Lab | The apps from my homelab-brasil repo. Same cluster, different repo | Kubernetes API |
+| Platform Engineering | The bigger stuff I built. Each one has a runbook and a blog post | Me, by hand |
+| Links, Project Details, The Story | Where to find me, how the page works, and why I built it | Me, by hand |
 
-App names, descriptions and the planned cards live in `apps.yaml` in this repo, not in the cluster. Moving an app from planned to live is a one-line edit.
+App names and descriptions live in `apps.yaml` in this repo, not in the cluster. New app? Add it there.
 
-The first version covers the KubeCraft apps only. The app list and namespace filter are settings, so I can decide later whether Brasil gets its own page or shares this one.
+Both projects on the cluster get a section: the KubeCraft apps and the Brasil language lab.
 
 Pod and restart counts can be filtered by namespace. Node, CPU and memory numbers are for the whole machine, because both labs share the same three laptops.
 
@@ -246,9 +250,8 @@ None yet. This list gets filled in as things break.
 **Later**
 - [ ] Flux sync status on the page
 - [ ] Renovate watching the image
-- [ ] Uptime Kuma
-- [ ] Flip planned apps to live as they ship: Jellyfin, Paperless-ngx, CommaFeed, Wallabag, Nextcloud
-- [ ] Decide whether the Brasil apps get their own page
+- [x] Uptime Kuma
+- [x] Decide whether the Brasil apps get their own page
 
 ---
 
