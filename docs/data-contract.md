@@ -11,7 +11,7 @@
 | Cloudflare Tunnel | |Prometheus | | |
 | Updated | |The app | | |
 | Inbound Ports | |By hand | | | 
-| Uptime | |Prometheus | | |
+| Uptime | |Prometheus |avg(avg_over_time((monitor_status{monitor_type="http", monitor_name!~"Authentik\|pgAdmin"} < 2)[90d:1m])) |Yes |
 | Security checklist | |By hand | | |
 | App pod count | |Kubernetes | | |
 | App health | |Kubernetes | | |
