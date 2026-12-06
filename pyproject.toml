@@ -1,0 +1,7 @@
+[project]
+name = "status-dashboard"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi[standard]>=0.165.2",
+]
