@@ -7,12 +7,22 @@ app = FastAPI()
 async def healthz():
     return {"status": "ok"}
 
-@app.get("/cpu")
-async def cpu():
+async def ask_prometheus(query):
     async with httpx.AsyncClient() as client:
         reply = await client.get(
             "http://localhost:9090/api/v1/query",
-            params={"query": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"},
+            params={"query": query},
         )
     answer = reply.json()
-    return {"cpu": float(answer["data"]["result"][0]["value"][1])}
+    return float(answer["data"]["result"][0]["value"][1])
+
+@app.get("/status")
+async def status():
+    return {
+        "cpu": await ask_prometheus("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
+        "memory": await ask_prometheus("1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)"),
+    }
+
+
+
+
