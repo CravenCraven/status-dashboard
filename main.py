@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 import httpx
+import time
+
 
 app = FastAPI()
-
 @app.get("/healthz")
 async def healthz():
     return {"status": "ok"}
@@ -29,6 +30,19 @@ async def ask_prometheus_per_app(query):
         apps[name] = float(row["value"][1])
     return apps
 
+async def ask_prometheus_range(query):
+    now = time.time()
+    async with httpx.AsyncClient() as client:
+        reply = await client.get(
+            "http://localhost:9090/api/v1/query_range",
+            params={"query": query, "start": now - 86400, "end": now, "step": 600},
+        )
+    answer = reply.json()
+    points = []
+    for pair in answer["data"]["result"][0]["values"]:
+        points.append([pair[0], float(pair[1])])
+    return points
+
 @app.get("/status")
 async def status():
     return {
@@ -41,7 +55,7 @@ async def status():
 
         "uptime": await ask_prometheus("avg(avg_over_time((monitor_status{monitor_type=\"http\", monitor_name!~\"Authentik|pgAdmin\"} < 2)[90d:1m]))"),
         "services": await ask_prometheus_per_app("avg_over_time((monitor_status{monitor_type=\"http\", monitor_name!~\"Authentik|pgAdmin\"} < 2)[7d:1m])"),
-
+        "cpu_chart": await ask_prometheus_range("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
 
 
         }
