@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 import httpx
 import time
-
+import kr8s.asyncio
 
 app = FastAPI()
 @app.get("/healthz")
@@ -43,8 +43,18 @@ async def ask_prometheus_range(query):
         points.append([pair[0], float(pair[1])])
     return points
 
+async def ask_kubernetes_nodes():
+    nodes = [node async for node in kr8s.asyncio.get("nodes")]
+    ready = 0
+    for node in nodes:
+        for check in node.status.conditions:
+            if check.type == "Ready" and check.status == "True":
+                ready = ready + 1
+    return {"ready": ready, "total": len(nodes)}
+
 @app.get("/status")
 async def status():
+    nodes = await ask_kubernetes_nodes()
     return {
         "cpu": await ask_prometheus("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
         "memory": await ask_prometheus("1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)"),
@@ -56,6 +66,7 @@ async def status():
         "uptime": await ask_prometheus("avg(avg_over_time((monitor_status{monitor_type=\"http\", monitor_name!~\"Authentik|pgAdmin\"} < 2)[90d:1m]))"),
         "services": await ask_prometheus_per_app("avg_over_time((monitor_status{monitor_type=\"http\", monitor_name!~\"Authentik|pgAdmin\"} < 2)[7d:1m])"),
         "cpu_chart": await ask_prometheus_range("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
-
+        "nodes_ready": nodes["ready"],
+        "nodes_total": nodes["total"],
 
         }
