@@ -21,13 +21,12 @@ async def status():
     return {
         "cpu": await ask_prometheus("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
         "memory": await ask_prometheus("1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)"),
-      
+    
         "restarts": await ask_prometheus("sum(increase(kube_pod_container_status_restarts_total[24h]))"),
+        "tunnel": await ask_prometheus("sum(cloudflared_tunnel_ha_connections)"),
+        "postgres": await ask_prometheus("sum(up{namespace=~\"applications|scorecard|wallabag|brasil\"})"),
 
-
-
-
-
+        "uptime": await ask_prometheus("avg(avg_over_time((monitor_status{monitor_type=\"http\", monitor_name!~\"Authentik|pgAdmin\"} < 2)[90d:1m]))"),
 
 
 
