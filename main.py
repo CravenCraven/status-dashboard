@@ -16,6 +16,19 @@ async def ask_prometheus(query):
     answer = reply.json()
     return float(answer["data"]["result"][0]["value"][1])
 
+async def ask_prometheus_per_app(query):
+    async with httpx.AsyncClient() as client:
+        reply = await client.get(
+            "http://localhost:9090/api/v1/query",
+            params={"query": query},
+        )
+    answer = reply.json()
+    apps = {}
+    for row in answer["data"]["result"]:
+        name = row["metric"]["monitor_name"]
+        apps[name] = float(row["value"][1])
+    return apps
+
 @app.get("/status")
 async def status():
     return {
@@ -27,7 +40,7 @@ async def status():
         "postgres": await ask_prometheus("sum(up{namespace=~\"applications|scorecard|wallabag|brasil\"})"),
 
         "uptime": await ask_prometheus("avg(avg_over_time((monitor_status{monitor_type=\"http\", monitor_name!~\"Authentik|pgAdmin\"} < 2)[90d:1m]))"),
-
+        "services": await ask_prometheus_per_app("avg_over_time((monitor_status{monitor_type=\"http\", monitor_name!~\"Authentik|pgAdmin\"} < 2)[7d:1m])"),
 
 
 
