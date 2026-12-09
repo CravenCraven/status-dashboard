@@ -52,6 +52,14 @@ async def ask_kubernetes_nodes():
                 ready = ready + 1
     return {"ready": ready, "total": len(nodes)}
 
+async def ask_kubernetes_pods():
+    pods = [pod async for pod in kr8s.asyncio.get("pods", namespace=kr8s.ALL)]
+    running = 0
+    for pod in pods:
+        if pod.status.phase == "Running":
+            running = running + 1
+    return running
+
 @app.get("/status")
 async def status():
     nodes = await ask_kubernetes_nodes()
@@ -68,5 +76,6 @@ async def status():
         "cpu_chart": await ask_prometheus_range("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
         "nodes_ready": nodes["ready"],
         "nodes_total": nodes["total"],
+        "pods_running": await ask_kubernetes_pods(),
 
         }
