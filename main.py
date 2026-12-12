@@ -56,57 +56,73 @@ async def ask_prometheus_range(query):
         return None
 
 async def ask_kubernetes_nodes():
-    nodes = [node async for node in kr8s.asyncio.get("nodes")]
-    ready = 0
-    statuses = []
-    for node in nodes:
-        node_ready = False
-        for check in node.status.conditions:
-            if check.type == "Ready" and check.status == "True":
-                ready = ready + 1
-                node_ready = True
-        statuses.append({"name": node.name, "ready": node_ready})
-    return {"ready": ready, "total": len(nodes), "statuses": statuses} 
+    try:
+        nodes = [node async for node in kr8s.asyncio.get("nodes")]
+        ready = 0
+        statuses = []
+        for node in nodes:
+            node_ready = False
+            for check in node.status.conditions:
+                if check.type == "Ready" and check.status == "True":
+                    ready = ready + 1
+                    node_ready = True
+            statuses.append({"name": node.name, "ready": node_ready})
+        return {"ready": ready, "total": len(nodes), "statuses": statuses} 
+    except Exception:
+        return {"ready": None, "total": None, "statuses": None}
 
 async def ask_kubernetes_pods():
-    pods = [pod async for pod in kr8s.asyncio.get("pods", namespace=kr8s.ALL)]
-    running = 0
-    for pod in pods:
-        if pod.status.phase == "Running":
-            running = running + 1
-    return running
+    try:
+        pods = [pod async for pod in kr8s.asyncio.get("pods", namespace=kr8s.ALL)]
+        running = 0
+        for pod in pods:
+            if pod.status.phase == "Running":
+                running = running + 1
+        return running
+    except Exception:
+        return None
 
 async def ask_kubernetes_apps():
-    pods = [pod async for pod in kr8s.asyncio.get("pods", namespace=kr8s.ALL)]
-    apps = {}
-    for pod in pods:
-        name = pod.labels.get("app") or pod.labels.get("app.kubernetes.io/name")
-        if name is None:
-            continue
-        if name not in apps:
-            apps[name] = {"name": name, "pods": 0, "running": 0}
-        apps[name]["pods"] = apps[name]["pods"] + 1
-        if pod.status.phase == "Running":
-            apps[name]["running"] = apps[name]["running"] + 1
-    return list(apps.values())
+    try:
+        pods = [pod async for pod in kr8s.asyncio.get("pods", namespace=kr8s.ALL)]
+        apps = {}
+        for pod in pods:
+            name = pod.labels.get("app") or pod.labels.get("app.kubernetes.io/name")
+            if name is None:
+                continue
+            if name not in apps:
+                apps[name] = {"name": name, "pods": 0, "running": 0}
+            apps[name]["pods"] = apps[name]["pods"] + 1
+            if pod.status.phase == "Running":
+                apps[name]["running"] = apps[name]["running"] + 1
+        return list(apps.values())
+    except Exception:
+        return None
 
 async def ask_kubernetes_jobs():
-    cronjobs = [job async for job in kr8s.asyncio.get("cronjobs", namespace=kr8s.ALL)]
-    jobs = []
-    for job in cronjobs:
-        last_run = job.status.get("lastScheduleTime")
-        last_success = job.status.get("lastSuccessfulTime")
-        ok = last_run is not None and last_success is not None and last_success >= last_run
-        jobs.append({"name": job.name, "last_run": last_run, "ok": ok})
-    return jobs
+    try:
+        cronjobs = [job async for job in kr8s.asyncio.get("cronjobs", namespace=kr8s.ALL)]
+        jobs = []
+        for job in cronjobs:
+            last_run = job.status.get("lastScheduleTime")
+            last_success = job.status.get("lastSuccessfulTime")
+            ok = last_run is not None and last_success is not None and last_success >= last_run
+            jobs.append({"name": job.name, "last_run": last_run, "ok": ok})
+        return jobs
+    except Exception:
+        return None
 
 def pick_cards(entries, found):
+    missing = {"pods": 0, "running": 0}
+    if found is None:
+        found = []
+        missing = {"pods": None, "running": None}
     by_name = {}
     for item in found:
         by_name[item["name"]] = item
     cards = []
     for entry in entries:
-        match = by_name.get(entry["app"], {"pods": 0, "running": 0})
+        match = by_name.get(entry["app"], missing)
         cards.append({"title": entry["title"], "description": entry["description"], "pods": match["pods"], "running": match["running"]})
     return cards
 
