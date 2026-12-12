@@ -46,11 +46,15 @@ async def ask_prometheus_range(query):
 async def ask_kubernetes_nodes():
     nodes = [node async for node in kr8s.asyncio.get("nodes")]
     ready = 0
+    statuses = []
     for node in nodes:
+        node_ready = False
         for check in node.status.conditions:
             if check.type == "Ready" and check.status == "True":
                 ready = ready + 1
-    return {"ready": ready, "total": len(nodes)}
+                node_ready = True
+        statuses.append({"name": node.name, "ready": node_ready})
+    return {"ready": ready, "total": len(nodes), "statuses": statuses} 
 
 async def ask_kubernetes_pods():
     pods = [pod async for pod in kr8s.asyncio.get("pods", namespace=kr8s.ALL)]
@@ -77,5 +81,6 @@ async def status():
         "nodes_ready": nodes["ready"],
         "nodes_total": nodes["total"],
         "pods_running": await ask_kubernetes_pods(),
+        "node_status": nodes["statuses"],
 
         }
