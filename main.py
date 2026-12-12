@@ -64,6 +64,20 @@ async def ask_kubernetes_pods():
             running = running + 1
     return running
 
+async def ask_kubernetes_apps():
+    pods = [pod async for pod in kr8s.asyncio.get("pods", namespace=kr8s.ALL)]
+    apps = {}
+    for pod in pods:
+        name = pod.labels.get("app") or pod.labels.get("app.kubernetes.io/name")
+        if name is None:
+            continue
+        if name not in apps:
+            apps[name] = {"name": name, "pods": 0, "running": 0}
+        apps[name]["pods"] = apps[name]["pods"] + 1
+        if pod.status.phase == "Running":
+            apps[name]["running"] = apps[name]["running"] + 1
+    return list(apps.values())
+
 @app.get("/status")
 async def status():
     nodes = await ask_kubernetes_nodes()
@@ -82,5 +96,6 @@ async def status():
         "nodes_total": nodes["total"],
         "pods_running": await ask_kubernetes_pods(),
         "node_status": nodes["statuses"],
+        "apps": await ask_kubernetes_apps(),
 
         }
