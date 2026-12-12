@@ -46,3 +46,6 @@ brasil:
   - app: open-webui
     title: Open WebUI
     description: Chat page for the local models
+
+
+inbound_ports: Zero open ports
