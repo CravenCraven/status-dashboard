@@ -12,39 +12,48 @@ with open("apps.yaml") as file:
     guest_list = yaml.safe_load(file)
 
 async def ask_prometheus(query):
-    async with httpx.AsyncClient() as client:
-        reply = await client.get(
-            "http://localhost:9090/api/v1/query",
-            params={"query": query},
-        )
-    answer = reply.json()
-    return float(answer["data"]["result"][0]["value"][1])
+    try:
+        async with httpx.AsyncClient() as client:
+            reply = await client.get(
+                "http://localhost:9090/api/v1/query",
+                params={"query": query},
+            )
+        answer = reply.json()
+        return float(answer["data"]["result"][0]["value"][1])
+    except Exception:
+        return None
 
 async def ask_prometheus_per_app(query):
-    async with httpx.AsyncClient() as client:
-        reply = await client.get(
-            "http://localhost:9090/api/v1/query",
-            params={"query": query},
-        )
-    answer = reply.json()
-    apps = {}
-    for row in answer["data"]["result"]:
-        name = row["metric"]["monitor_name"]
-        apps[name] = float(row["value"][1])
-    return apps
+    try:
+        async with httpx.AsyncClient() as client:
+            reply = await client.get(
+                "http://localhost:9090/api/v1/query",
+                params={"query": query},
+            )
+        answer = reply.json()
+        apps = {}
+        for row in answer["data"]["result"]:
+            name = row["metric"]["monitor_name"]
+            apps[name] = float(row["value"][1])
+        return apps
+    except Exception:
+        return None
 
 async def ask_prometheus_range(query):
-    now = time.time()
-    async with httpx.AsyncClient() as client:
-        reply = await client.get(
-            "http://localhost:9090/api/v1/query_range",
-            params={"query": query, "start": now - 86400, "end": now, "step": 600},
-        )
-    answer = reply.json()
-    points = []
-    for pair in answer["data"]["result"][0]["values"]:
-        points.append([pair[0], float(pair[1])])
-    return points
+    try:
+        now = time.time()
+        async with httpx.AsyncClient() as client:
+            reply = await client.get(
+                "http://localhost:9090/api/v1/query_range",
+                params={"query": query, "start": now - 86400, "end": now, "step": 600},
+            )
+        answer = reply.json()
+        points = []
+        for pair in answer["data"]["result"][0]["values"]:
+            points.append([pair[0], float(pair[1])])
+        return points
+    except Exception:
+        return None
 
 async def ask_kubernetes_nodes():
     nodes = [node async for node in kr8s.asyncio.get("nodes")]
