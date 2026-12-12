@@ -126,11 +126,15 @@ def pick_cards(entries, found):
         cards.append({"title": entry["title"], "description": entry["description"], "pods": match["pods"], "running": match["running"]})
     return cards
 
+heat_lamp = {"tray": None, "made": 0}
+
 @app.get("/status")
 async def status():
+    if time.time() - heat_lamp["made"] < 30:
+        return heat_lamp["tray"]
     nodes = await ask_kubernetes_nodes()
     found = await ask_kubernetes_apps()
-    return {
+    tray = {
         "cpu": await ask_prometheus("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
         "memory": await ask_prometheus("1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)"),
     
@@ -151,4 +155,8 @@ async def status():
         "inbound_ports": guest_list["inbound_ports"], 
         "security": guest_list["security"],
         "jobs": await ask_kubernetes_jobs(),
+        "updated": time.time(),
         }
+    heat_lamp["tray"] = tray
+    heat_lamp["made"] = time.time()
+    return tray
