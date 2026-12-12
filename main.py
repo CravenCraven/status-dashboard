@@ -78,6 +78,16 @@ async def ask_kubernetes_apps():
             apps[name]["running"] = apps[name]["running"] + 1
     return list(apps.values())
 
+async def ask_kubernetes_jobs():
+    cronjobs = [job async for job in kr8s.asyncio.get("cronjobs", namespace=kr8s.ALL)]
+    jobs = []
+    for job in cronjobs:
+        last_run = job.status.get("lastScheduleTime")
+        last_success = job.status.get("lastSuccessfulTime")
+        ok = last_run is not None and last_success is not None and last_success >= last_run
+        jobs.append({"name": job.name, "last_run": last_run, "ok": ok})
+    return jobs
+
 @app.get("/status")
 async def status():
     nodes = await ask_kubernetes_nodes()
@@ -97,5 +107,5 @@ async def status():
         "pods_running": await ask_kubernetes_pods(),
         "node_status": nodes["statuses"],
         "apps": await ask_kubernetes_apps(),
-
+        "jobs": await ask_kubernetes_jobs(),
         }
