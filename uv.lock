@@ -1043,12 +1043,14 @@ source = { virtual = "." }
 dependencies = [
     { name = "fastapi", extra = ["standard"] },
     { name = "kr8s" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.2" },
     { name = "kr8s", specifier = ">=0.20.15" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
 ]
 
 [[package]]

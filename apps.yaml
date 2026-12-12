@@ -1,0 +1,48 @@
+apps:
+  - app: paperless
+    title: Paperless-ngx
+    description: Scans and files my documents
+  - app: audiobookshelf
+    title: Audiobookshelf
+    description: Audiobook and podcast server
+  - app: n8n
+    title: n8n
+    description: Workflow automation
+  - app: linkding
+    title: Linkding
+    description: Bookmark manager
+  - app: grafana
+    title: Grafana
+    description: Dashboards and charts for the cluster
+  - app: homepage
+    title: Homepage
+    description: Start page with links to every app
+  - app: commafeed
+    title: CommaFeed
+    description: RSS reader
+  - app: uptime-kuma
+    title: Uptime Kuma
+    description: Checks that every app answers
+  - app: vaultwarden
+    title: Vaultwarden
+    description: Password manager
+  - app: mealie
+    title: Mealie
+    description: Recipe manager
+  - app: wallabag
+    title: Wallabag
+    description: Saves articles to read later
+  - app: jellyfin
+    title: Jellyfin
+    description: Media server
+
+brasil:
+  - app: navidrome
+    title: Navidrome
+    description: Music server
+  - app: ollama
+    title: Ollama
+    description: Runs language models locally
+  - app: open-webui
+    title: Open WebUI
+    description: Chat page for the local models

@@ -2,11 +2,14 @@ from fastapi import FastAPI
 import httpx
 import time
 import kr8s.asyncio
+import yaml
 
 app = FastAPI()
 @app.get("/healthz")
 async def healthz():
     return {"status": "ok"}
+with open("apps.yaml") as file:
+    guest_list = yaml.safe_load(file)
 
 async def ask_prometheus(query):
     async with httpx.AsyncClient() as client:
@@ -88,9 +91,20 @@ async def ask_kubernetes_jobs():
         jobs.append({"name": job.name, "last_run": last_run, "ok": ok})
     return jobs
 
+def pick_cards(entries, found):
+    by_name = {}
+    for item in found:
+        by_name[item["name"]] = item
+    cards = []
+    for entry in entries:
+        match = by_name.get(entry["app"], {"pods": 0, "running": 0})
+        cards.append({"title": entry["title"], "description": entry["description"], "pods": match["pods"], "running": match["running"]})
+    return cards
+
 @app.get("/status")
 async def status():
     nodes = await ask_kubernetes_nodes()
+    found = await ask_kubernetes_apps()
     return {
         "cpu": await ask_prometheus("1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"),
         "memory": await ask_prometheus("1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)"),
@@ -106,6 +120,8 @@ async def status():
         "nodes_total": nodes["total"],
         "pods_running": await ask_kubernetes_pods(),
         "node_status": nodes["statuses"],
-        "apps": await ask_kubernetes_apps(),
+        "apps": pick_cards(guest_list["apps"], found),
+        "brasil": pick_cards(guest_list["brasil"], found),
+        "live_apps": len(guest_list["apps"]),
         "jobs": await ask_kubernetes_jobs(),
         }
