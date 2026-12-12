@@ -49,3 +49,15 @@ brasil:
 
 
 inbound_ports: Zero open ports
+
+security:
+  - item: no inbound ports
+    done: true
+  - item: secrets encrypted in git (SOPS)
+    done: true
+  - item: "this page: read-only RBAC"
+    done: true
+  - item: SSO via Authentik
+    done: true
+  - item: containers run as non-root (in progress)
+    done: false

@@ -124,5 +124,6 @@ async def status():
         "brasil": pick_cards(guest_list["brasil"], found),
         "live_apps": len(guest_list["apps"]),
         "inbound_ports": guest_list["inbound_ports"], 
+        "security": guest_list["security"],
         "jobs": await ask_kubernetes_jobs(),
         }
