@@ -160,3 +160,5 @@ async def status():
     heat_lamp["tray"] = tray
     heat_lamp["made"] = time.time()
     return tray
+
+app.frontend("/", directory="static")
