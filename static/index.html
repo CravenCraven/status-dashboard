@@ -19,8 +19,8 @@ a{color:#cab356}a:hover{color:#78cdd0}
       <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap"><span style="font-family: 'Archivo', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; color: #cab356">status.projectpattie.com</span><span style="font-size: 13px; font-weight: 500; color: #78cdd0">Homelab status</span></div>
       <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap">
         <span style="display: inline-flex; align-items: center; gap: 8px; color: #78cdd0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #87c540"></span>Updated 12 seconds ago</span>
-        <span style="border: 1.5px solid #78cdd0; color: #78cdd0; padding: 3px 12px; border-radius: 9999px; font-weight: 600">3-Node Cluster</span>
-        <span style="border: 1.5px solid #cab356; color: #cab356; padding: 3px 12px; border-radius: 9999px; font-weight: 600">13 Live Apps</span>
+        <span style="border: 1.5px solid #78cdd0; color: #78cdd0; padding: 3px 12px; border-radius: 9999px; font-weight: 600" id="pill_nodes">3-Node Cluster</span>
+        <span style="border: 1.5px solid #cab356; color: #cab356; padding: 3px 12px; border-radius: 9999px; font-weight: 600" id="pill_apps">13 Live Apps</span>
         <span style="background: #bb7125; color: #111314; padding: 4.5px 13px; border-radius: 9999px; font-weight: 700" id="uptime">99.6% up</span>
         <a href="https://www.linkedin.com/in/craven-craven" aria-label="LinkedIn" style="color: #78cdd0; font-weight: 700; text-decoration: none; border: 1.5px solid #78cdd0; border-radius: 6px; padding: 0 6px; font-size: 13px">in</a>
       </div>
@@ -93,6 +93,10 @@ async function fillTray() {
     const uptime = tray.uptime;
     document.getElementById("uptime").textContent =
       uptime === null ? "unknown" : (uptime * 100).toFixed(1) + "% up";
+    document.getElementById("pill_nodes").textContent =
+      total === null ? "unknown" : total + "-Node Cluster";
+    document.getElementById("pill_apps").textContent =
+      apps === null ? "unknown" : apps + " Live Apps";
 }
 fillTray();
 </script>
