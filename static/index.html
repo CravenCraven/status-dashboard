@@ -21,7 +21,7 @@ a{color:#cab356}a:hover{color:#78cdd0}
         <span style="display: inline-flex; align-items: center; gap: 8px; color: #78cdd0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #87c540"></span>Updated 12 seconds ago</span>
         <span style="border: 1.5px solid #78cdd0; color: #78cdd0; padding: 3px 12px; border-radius: 9999px; font-weight: 600">3-Node Cluster</span>
         <span style="border: 1.5px solid #cab356; color: #cab356; padding: 3px 12px; border-radius: 9999px; font-weight: 600">13 Live Apps</span>
-        <span style="background: #bb7125; color: #111314; padding: 4.5px 13px; border-radius: 9999px; font-weight: 700">99.6% up</span>
+        <span style="background: #bb7125; color: #111314; padding: 4.5px 13px; border-radius: 9999px; font-weight: 700" id="uptime">99.6% up</span>
         <a href="https://www.linkedin.com/in/craven-craven" aria-label="LinkedIn" style="color: #78cdd0; font-weight: 700; text-decoration: none; border: 1.5px solid #78cdd0; border-radius: 6px; padding: 0 6px; font-size: 13px">in</a>
       </div>
     </div>
@@ -90,6 +90,9 @@ async function fillTray() {
     const tunnel = tray.tunnel;
     document.getElementById("tunnel").textContent =
       tunnel === null ? "unknown" : Math.round(tunnel) + "/8";
+    const uptime = tray.uptime;
+    document.getElementById("uptime").textContent =
+      uptime === null ? "unknown" : (uptime * 100).toFixed(1) + "% up";
 }
 fillTray();
 </script>
