@@ -3,6 +3,8 @@ import httpx
 import time
 import kr8s.asyncio
 import yaml
+import os
+
 
 app = FastAPI()
 @app.get("/healthz")
@@ -10,12 +12,12 @@ async def healthz():
     return {"status": "ok"}
 with open("apps.yaml") as file:
     guest_list = yaml.safe_load(file)
-
+prometheus_url = os.getenv("PROMETHEUS_URL" , "http://localhost:9090")
 async def ask_prometheus(query):
     try:
         async with httpx.AsyncClient() as client:
             reply = await client.get(
-                "http://localhost:9090/api/v1/query",
+                f"{prometheus_url}/api/v1/query",
                 params={"query": query},
             )
         answer = reply.json()
@@ -27,7 +29,7 @@ async def ask_prometheus_per_app(query):
     try:
         async with httpx.AsyncClient() as client:
             reply = await client.get(
-                "http://localhost:9090/api/v1/query",
+                f"{prometheus_url}/api/v1/query",
                 params={"query": query},
             )
         answer = reply.json()
@@ -44,7 +46,8 @@ async def ask_prometheus_range(query):
         now = time.time()
         async with httpx.AsyncClient() as client:
             reply = await client.get(
-                "http://localhost:9090/api/v1/query_range",
+                f"{prometheus_url}/api/v1/query_range",
+
                 params={"query": query, "start": now - 86400, "end": now, "step": 600},
             )
         answer = reply.json()
