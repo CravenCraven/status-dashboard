@@ -66,37 +66,43 @@ a{color:#cab356}a:hover{color:#78cdd0}
 </div>
 <script>
 async function fillTray() {
-  const reply = await fetch("/status");
-  const tray = await reply.json();
+  let tray;
+  try {
+    const reply = await fetch("/status");
+    tray = await reply.json();
+  } catch {
+    tray = {};
+  }
+
   const cpu = tray.cpu;
   document.getElementById("cpu").textContent =
-    cpu === null ? "unknown" : Math.round(cpu * 100) + "%";
+    cpu == null ? "unknown" : Math.round(cpu * 100) + "%";
     const memory = tray.memory;
     document.getElementById("memory").textContent =
-      memory === null ? "unknown" : Math.round(memory * 100) + "%";
+      memory == null ? "unknown" : Math.round(memory * 100) + "%";
     const pods = tray.pods_running;
     document.getElementById("pods_running").textContent =
-      pods === null ? "unknown" : pods;
+      pods == null ? "unknown" : pods;
     const ready = tray.nodes_ready;
     const total = tray.nodes_total;
     document.getElementById("nodes").textContent =
-      ready === null ? "unknown" : ready + "/" + total;
+      ready == null ? "unknown" : ready + "/" + total;
     const apps = tray.live_apps;
     document.getElementById("live_apps").textContent =
-      apps === null ? "unknown" : apps;
+      apps == null ? "unknown" : apps;
     const restarts = tray.restarts;
     document.getElementById("restarts").textContent =
-      restarts === null ? "unknown" : Math.round(restarts);
+      restarts == null ? "unknown" : Math.round(restarts);
     const tunnel = tray.tunnel;
     document.getElementById("tunnel").textContent =
-      tunnel === null ? "unknown" : Math.round(tunnel) + "/8";
+      tunnel == null ? "unknown" : Math.round(tunnel) + "/8";
     const uptime = tray.uptime;
     document.getElementById("uptime").textContent =
-      uptime === null ? "unknown" : (uptime * 100).toFixed(1) + "% up";
+      uptime == null ? "unknown" : (uptime * 100).toFixed(1) + "% up";
     document.getElementById("pill_nodes").textContent =
-      total === null ? "unknown" : total + "-Node Cluster";
+      total == null ? "unknown" : total + "-Node Cluster";
     document.getElementById("pill_apps").textContent =
-      apps === null ? "unknown" : apps + " Live Apps";
+      apps == null ? "unknown" : apps + " Live Apps";
     const nodes = tray.node_status ?? [];
     for (const node of nodes) {
       const ready = node.ready;
@@ -129,14 +135,14 @@ async function fillTray() {
     }
     const postgres = tray.postgres;
     document.getElementById("postgres").textContent =
-      postgres === null ? "unknown" : Math.round(postgres) + "/4 UP";
+      postgres == null ? "unknown" : Math.round(postgres) + "/4 UP";
     const cards = [...(tray.apps ?? []), ...(tray.brasil ?? [])];
     for (const label of document.querySelectorAll("[data-app]")) {
       const app = cards.find((one) => one.title === label.dataset.app);
       const header = label.parentElement.parentElement.parentElement;
       const badge = header.lastElementChild.lastElementChild;
       const pods = header.parentElement.lastElementChild.firstElementChild;
-      const missing = app === undefined || app.pods === null;
+      const missing = app === undefined || app.pods == null;
       const healthy = !missing && app.pods > 0 && app.running === app.pods;
       badge.lastChild.textContent = missing ? "unknown" : healthy ? "Healthy" : "Not Healthy";
       badge.firstElementChild.style.background = healthy ? "#87c540" : "#fcb315";
