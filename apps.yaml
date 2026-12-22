@@ -35,6 +35,9 @@ apps:
   - app: jellyfin
     title: Jellyfin
     description: Media server
+  - app: status-dashboard
+    title: This page
+    description: Live status of the homelab   
 
 brasil:
   - app: navidrome
